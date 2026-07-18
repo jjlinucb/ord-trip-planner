@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ p.origin.iata }} → Chicago · estimate — Chicago 2027 Trip Planner{% endblock %}
+{% block content %}
+
+<section class="result-head">
+  <div>
+    <h1>{{ p.origin.label }} <span class="arrow">⇄</span> Chicago</h1>
+    <p class="sub">
+      {{ p.dates.depart | d }} → {{ p.dates.ret | d }}
+      · {{ p.party.label }} ({{ p.party.people }} {{ "person" if p.party.people == 1 else "people" }})
+      {% if p.flights.season_july4 %}<span class="chip chip-amber">July 4th week</span>{% endif %}
+    </p>
+  </div>
+  <div class="grand">
+    <div class="grand-num">{{ p.totals.grand | usd }}</div>
+    <div class="grand-sub">estimated total for your party</div>
+  </div>
+</section>
+
+<div class="actions no-print">
+  <button class="btn btn-ghost" onclick="window.print()">Print / save PDF</button>
+  <a class="btn btn-ghost" href="/">New estimate</a>
+  <span class="fine">Shareable link — anyone signed in can view this page.</span>
+</div>
+
+{# ---------------- flights ---------------- #}
+<section class="card">
+  <h2>✈️ Flights</h2>
+  {% if p.flights.no_flight_needed %}
+    <p>You're already in the Chicago area — no flight needed. 🎉</p>
+  {% else %}
+    <div class="option option-primary">
+      <div class="option-main">
+        <div class="option-title">{{ p.flights.primary.title }}</div>
+        <div class="carrier-chips">
+          {% for c in p.flights.primary.carriers %}<span class="chip chip-sm">{{ c }}</span>{% endfor %}
+        </div>
+        {% for n in p.flights.primary.notes %}<div class="fine">{{ n }}</div>{% endfor %}
+      </div>
+      <div class="option-price">
+        <div class="pp">{{ p.flights.primary.pp | usd }}<small>/person RT</small></div>
+        <div class="fine">× {{ p.party.seats }} seat{{ "s" if p.party.seats != 1 }} =
+          <strong>{{ p.totals.flights | usd }}</strong></div>
+      </div>
+    </div>
+
+    {% for alt in p.flights.alternatives %}
+    <div class="option">
+      <div class="option-main">
+        <div class="option-title">{{ alt.title }}</div>
+        <div class="carrier-chips">
+          {% for c in alt.carriers %}<span class="chip chip-sm">{{ c }}</span>{% endfor %}
+        </div>
+        {% for n in alt.notes %}<div class="fine">{{ n }}</div>{% endfor %}
+      </div>
+      <div class="option-price">
+        <div class="pp pp-sm">{{ alt.pp | usd }}<small>/person RT</small></div>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if p.flights.drive %}
+    <div class="callout">
+      🚗 You're only ~{{ p.flights.drive.miles }} miles from Chicago (≈{{ p.flights.drive.hours }}h
+      drive) — driving may beat flying, especially for families.
+    </div>
+    {% endif %}
+
+    {% if p.flights.nearest_nonstop %}
+    <div class="callout">
+      No regular nonstop from {{ p.origin.iata }} — nearby airports with nonstop Chicago service:
+      {% for a in p.flights.nearest_nonstop %}
+        <strong>{{ a.iata }}</strong> ({{ a.label }}, {{ a.miles }} mi){{ "," if not loop.last }}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if p.origin.seasonal %}
+    <p class="fine">Note: Chicago service from {{ p.origin.iata }} is summer-seasonal — your late-June
+    dates are in season, but double-check schedules.</p>
+    {% endif %}
+    {% if p.party.infants %}
+    <p class="fine">Lap infants (under 2) fly free domestically — included as $0 above.</p>
+    {% endif %}
+    <p class="fine">Party total uses the primary option; alternatives shown for comparison.</p>
+  {% endif %}
+</section>
+
+{# ---------------- when to buy ---------------- #}
+{% if not p.flights.no_flight_needed and p.flights.buy %}
+<section class="card">
+  <h2>📅 When to buy your tickets</h2>
+  {% if p.flights.buy.current_key == "not_open" %}
+  <div class="callout callout-amber">
+    Airlines open seats ~11 months out — flights for your dates go on sale around
+    <strong>{{ p.flights.buy.schedule_open_date | dshort }}</strong>. Set a reminder; you can't
+    buy yet, but you can plan.
+  </div>
+  {% endif %}
+  <table class="table buy-table">
+    <thead><tr><th>Purchase window</th><th>Outlook</th><th class="num">Est. fare/person</th></tr></thead>
+    <tbody>
+      {% for w in p.flights.buy.windows %}
+      <tr class="{{ 'row-sweet' if w.sweet }} {{ 'row-current' if w.current }}">
+        <td>
+          {% if w.start %}{{ w.start | dshort }} – {{ w.end | dshort }}{% else %}Before {{ w.end | dshort }}{% endif %}
+          {% if w.current %}<span class="you-are-here">← you are here</span>{% endif %}
+        </td>
+        <td>{% if w.sweet %}★ {% endif %}{{ w.label }}</td>
+        <td class="num">{% if w.pp %}{{ w.pp | usd }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="advice"><strong>Bottom line:</strong> aim for the starred window. This trip covers
+  July 4th week — fares won't go on sale, so don't gamble past Memorial Day (May 31, 2027).</p>
+</section>
+{% endif %}
+
+{# ---------------- rental car ---------------- #}
+{% if p.car %}
+<section class="card">
+  <h2>🚙 Rental car — {{ p.car.days }} days, {{ p.car.location }}</h2>
+  <div class="car-grid">
+    {% for cls in ["sedan", "minivan"] %}
+    <div class="car-col {{ 'car-col-chosen' if cls == p.car.chosen_class }}">
+      <h3>
+        {{ "5-seater" if cls == "sedan" else "Minivan" }}
+        {% if cls == p.car.recommended_class %}<span class="chip chip-sm chip-ok">recommended for your party</span>{% endif %}
+      </h3>
+      <table class="table">
+        <thead><tr><th>Company</th><th class="num">/day</th><th class="num">Taxes &amp; fees</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          {% for r in p.car.tables[cls] %}
+          <tr>
+            <td>{{ r.brand }}</td>
+            <td class="num">${{ r.daily }}</td>
+            <td class="num">${{ r.taxes }}</td>
+            <td class="num"><strong>${{ r.total }}</strong></td>
+          </tr>
+          {% endfor %}
+          {% set t = p.car.turo[cls] %}
+          <tr class="row-turo">
+            <td>{{ t.brand }}</td>
+            <td class="num">${{ t.daily }}</td>
+            <td class="num">${{ t.taxes }}</td>
+            <td class="num"><strong>${{ t.total }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="fine">Turo is peer-to-peer: often cheaper, but insurance is separate and cars/hosts vary —
+  read the listing carefully. Chicago airport taxes (~36%) are included in totals above.</p>
+
+  <div class="callout callout-costco">
+    <div>
+      <strong>Costco Travel</strong> — {{ p.car.costco.note }}<br>
+      <span class="fine">Typical Costco deal for your dates:
+        5-seater ≈ <strong>${{ p.car.costco.estimates.sedan }}</strong> ·
+        minivan ≈ <strong>${{ p.car.costco.estimates.minivan }}</strong></span>
+    </div>
+    <a class="btn btn-primary" href="{{ p.car.costco.url }}" target="_blank" rel="noopener">Check Costco Travel →</a>
+  </div>
+  <p class="advice">{{ p.car.advice }}</p>
+</section>
+{% endif %}
+
+{# ---------------- totals ---------------- #}
+<section class="card totals-card">
+  <h2>Σ Trip total (estimated)</h2>
+  <table class="table totals-table">
+    <tbody>
+      <tr>
+        <td>Flights{% if not p.flights.no_flight_needed %} — {{ p.flights.primary.pp | usd }} × {{ p.party.seats }} seat{{ "s" if p.party.seats != 1 }}{% endif %}</td>
+        <td class="num">{{ p.totals.flights | usd }}</td>
+      </tr>
+      {% if p.car %}
+      <tr>
+        <td>Rental car — cheapest {{ p.car.chosen_class_label | lower }} counter rate ({{ p.car.chosen_brand }}, {{ p.car.days }} days)</td>
+        <td class="num">{{ p.totals.car | usd }}</td>
+      </tr>
+      {% endif %}
+      <tr class="row-grand">
+        <td><strong>Estimated total</strong> <span class="fine">≈ {{ p.totals.per_person | usd }}/person</span></td>
+        <td class="num"><strong>{{ p.totals.grand | usd }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  {% if p.car %}
+  <p class="fine">Booking through Costco Travel or Turo could bring the car portion down to roughly
+    ${{ p.car.costco.estimates[p.car.chosen_class] }}–{{ p.totals.car }}.</p>
+  {% endif %}
+  <div class="alert alert-dev">These are <strong>planning estimates</strong>, not live quotes —
+  verify prices before you buy. Hotels/meals not included.</div>
+</section>
+
+{% endblock %}

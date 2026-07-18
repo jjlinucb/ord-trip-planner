@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Chicago 2027 Trip Planner{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' d='M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header no-print">
+  <div class="wrap header-row">
+    <a class="brand" href="/">
+      <svg class="brand-plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5Z"/></svg>
+      <span>Chicago 2027 <em>Trip Planner</em></span>
+    </a>
+    <div class="header-right">
+      <span class="org-chip">{{ settings.org_name }}</span>
+      {% if user %}
+        {% if user_is_admin %}<a class="nav-link" href="/admin">Admin</a>{% endif %}
+        <span class="nav-email">{{ user.email }}</span>
+        <form method="post" action="/auth/logout" class="inline-form">
+          <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p>Estimates only — prices are modeled, not live quotes. Always verify fares and rental rates
+    before purchasing. Internal tool for {{ settings.org_name }}.</p>
+  </div>
+</footer>
+</body>
+</html>

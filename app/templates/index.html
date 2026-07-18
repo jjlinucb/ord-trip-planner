@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Plan your trip to <span class="hl">Chicago 2027</span></h1>
+  <div class="hero-chips">
+    <span class="chip">Conference: Wed Jun 30 – Wed Jul 7, 2027</span>
+    <span class="chip">Fly in Tue Jun 29</span>
+    <span class="chip">Fly home Jul 7 eve or Jul 8</span>
+    <span class="chip chip-amber">Covers July 4th week — book early</span>
+  </div>
+</section>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<form method="post" action="/estimate" id="trip-form" class="card form-card" autocomplete="off">
+  <div class="form-section">
+    <h2><span class="step">1</span> Where are you flying from?</h2>
+    <div class="autocomplete">
+      <input type="text" id="airport-input" placeholder="Type a city or airport code — e.g. “San Jose” or “SJC”" spellcheck="false">
+      <input type="hidden" name="origin_iata" id="airport-iata">
+      <ul id="airport-results" hidden></ul>
+    </div>
+    <p class="fine">Airports with nonstop Chicago service are badged
+      <span class="badge">nonstop</span> — others get a connecting-flight estimate.</p>
+  </div>
+
+  <div class="form-section">
+    <h2><span class="step">2</span> Travel dates</h2>
+    <label class="check-row">
+      <input type="checkbox" name="custom_dates" id="custom-dates" value="1">
+      I'm traveling on different dates
+    </label>
+    <div id="standard-dates">
+      <p class="date-line">Arrive <strong>Tue, Jun 29, 2027</strong> — fly home:</p>
+      <div class="radio-cards">
+        <label class="radio-card">
+          <input type="radio" name="return_choice" value="jul7_eve">
+          <span><strong>Wed Jul 7</strong><br><small>evening flight (~8pm)</small></span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="return_choice" value="jul8" checked>
+          <span><strong>Thu Jul 8</strong><br><small>morning flight</small></span>
+        </label>
+      </div>
+    </div>
+    <div id="custom-dates-panel" class="two-col" hidden>
+      <label>Depart <input type="date" name="depart_date" value="2027-06-29"></label>
+      <label>Return <input type="date" name="return_date" value="2027-07-08"></label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h2><span class="step">3</span> Who's traveling?</h2>
+    <div class="radio-cards party-cards">
+      <label class="radio-card"><input type="radio" name="party" value="single" checked><span>Single<br><small>1 adult</small></span></label>
+      <label class="radio-card"><input type="radio" name="party" value="couple"><span>Couple<br><small>2 adults</small></span></label>
+      <label class="radio-card"><input type="radio" name="party" value="family2"><span>Family<br><small>2 adults + 2 kids</small></span></label>
+      <label class="radio-card"><input type="radio" name="party" value="family3"><span>Family<br><small>2 adults + 3 kids</small></span></label>
+      <label class="radio-card"><input type="radio" name="party" value="custom"><span>Custom<br><small>set your own</small></span></label>
+    </div>
+    <div id="custom-party" class="three-col" hidden>
+      <label>Adults <input type="number" name="adults" min="1" max="8" value="2"></label>
+      <label>Kids (2+) <input type="number" name="children" min="0" max="8" value="0"></label>
+      <label>Lap infants (&lt;2) <input type="number" name="infants" min="0" max="4" value="0"></label>
+    </div>
+    <p class="fine">Kids 2+ pay full seat price on domestic flights; under-2s fly free on a lap.</p>
+  </div>
+
+  <div class="form-section">
+    <h2><span class="step">4</span> Rental car</h2>
+    <label class="check-row">
+      <input type="checkbox" name="need_car" id="need-car" value="1" checked>
+      I'll need a rental car in Chicago
+    </label>
+    <div id="car-options" class="radio-cards">
+      <label class="radio-card"><input type="radio" name="car_class" value="auto" checked><span>Recommend<br><small>based on party size</small></span></label>
+      <label class="radio-card"><input type="radio" name="car_class" value="sedan"><span>5-seater<br><small>sedan / small SUV</small></span></label>
+      <label class="radio-card"><input type="radio" name="car_class" value="minivan"><span>Minivan<br><small>7 seats</small></span></label>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-lg">Get my trip estimate</button>
+</form>
+
+{% if past %}
+<section class="card past-card">
+  <h2>Your previous estimates</h2>
+  <table class="table">
+    <thead><tr><th>When</th><th>From</th><th>Party</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      {% for e in past %}
+      <tr>
+        <td>{{ e.created_at.strftime("%b %-d") }}</td>
+        <td>{{ e.origin_iata }} — {{ e.origin_label }}</td>
+        <td>{{ e.party_label }}</td>
+        <td class="num">{{ e.grand_total | usd }}</td>
+        <td><a href="/e/{{ e.id }}">view →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<script src="/static/app.js"></script>
+{% endblock %}

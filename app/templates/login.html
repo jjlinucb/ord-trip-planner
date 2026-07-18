@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Chicago 2027 Trip Planner{% endblock %}
+{% block content %}
+<div class="login-hero">
+  <div class="card login-card">
+    <h1>Chicago 2027</h1>
+    <p class="lede">Plan your trip to the conference — flights, rental car, and a full cost
+    estimate for your family.</p>
+    <p class="conf-dates">Wed <strong>Jun 30 – Jul 7, 2027</strong> · O'Hare, Chicago</p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    {% if sent_to %}
+      <div class="alert alert-ok">
+        <strong>Link sent to {{ sent_to }}.</strong> Check your inbox and click the sign-in link
+        (it works once and expires in 30 minutes).
+      </div>
+      {% if dev_link %}
+        <div class="alert alert-dev">
+          <strong>Dev mode</strong> — no email server configured, so here's your link directly:<br>
+          <a href="{{ dev_link }}">Sign in now →</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <form method="post" action="/auth/request-link" class="login-form">
+        <label for="email">Your {{ settings.org_name }} email</label>
+        <input id="email" name="email" type="email" required
+               placeholder="you@{{ settings.allowed_domain }}" autocomplete="email" autofocus>
+        <button class="btn btn-primary" type="submit">Email me a sign-in link</button>
+      </form>
+      <p class="fine">Sign-in is limited to @{{ settings.allowed_domain }} addresses. No passwords —
+      we email you a one-time link.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
