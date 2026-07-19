@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Cost Estimator — any US trip</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' d='M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header no-print">
+  <div class="wrap header-row">
+    <a class="brand" href="general.html">
+      <svg class="brand-plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5Z"/></svg>
+      <span>Flight Cost <em>Estimator</em></span>
+    </a>
+    <div class="header-right">
+      <a class="nav-link" href="./">Chicago 2027 →</a>
+      <span class="org-chip">Acts 2 Network</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<noscript>
+  <div class="alert alert-error" style="display:block">
+    <strong>This estimator needs JavaScript.</strong> All estimates are computed right in your
+    browser — nothing works with JavaScript turned off. Please enable JavaScript for this site
+    (check your browser settings or content blocker) and reload the page.
+  </div>
+</noscript>
+
+<div id="planner">
+  <section class="hero">
+    <h1>Estimate the cost of <span class="hl">any US trip</span></h1>
+    <div class="hero-chips">
+      <span class="chip">Pick any two US airports</span>
+      <span class="chip">Any dates · round-trip or one-way</span>
+      <span class="chip chip-amber">Modeled estimates — not live fares</span>
+    </div>
+    <p class="fine">Planning a different trip? This general estimator prices any US route.
+      For the conference specifically, use the <a href="./">Chicago 2027 planner</a> — it adds
+      nonstop-carrier options and Chicago rental cars.</p>
+  </section>
+
+  <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+
+  <form id="trip-form" class="card form-card" autocomplete="off">
+    <div class="form-section">
+      <h2><span class="step">1</span> Your route</h2>
+      <div class="route-row">
+        <div class="autocomplete route-field" id="from-input-wrap">
+          <label class="field-label" for="from-input">From</label>
+          <input type="text" id="from-input" placeholder="City or airport code — e.g. &ldquo;San Jose&rdquo; or &ldquo;SJC&rdquo;" spellcheck="false">
+          <input type="hidden" id="from-iata">
+          <ul id="from-results" class="ac-list" hidden></ul>
+          <div id="from-results-status" class="sr-only" role="status" aria-live="polite"></div>
+        </div>
+        <button type="button" class="swap-btn" id="swap-btn" title="Swap from / to" aria-label="Swap origin and destination">⇅</button>
+        <div class="autocomplete route-field" id="to-input-wrap">
+          <label class="field-label" for="to-input">To</label>
+          <input type="text" id="to-input" placeholder="City or airport code — e.g. &ldquo;Seattle&rdquo; or &ldquo;SEA&rdquo;" spellcheck="false">
+          <input type="hidden" id="to-iata">
+          <ul id="to-results" class="ac-list" hidden></ul>
+          <div id="to-results-status" class="sr-only" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="fine">Bigger airports are badged <span class="badge alt">hub</span> /
+        <span class="badge alt">major</span> — routes between two of them are likelier to have a nonstop.</p>
+    </div>
+
+    <div class="form-section">
+      <h2><span class="step">2</span> Trip type &amp; dates</h2>
+      <div class="radio-cards route-toggle">
+        <label class="radio-card"><input type="radio" name="trip_type" value="roundtrip" checked><span>Round trip<br><small>there &amp; back</small></span></label>
+        <label class="radio-card"><input type="radio" name="trip_type" value="oneway"><span>One way<br><small>single flight</small></span></label>
+      </div>
+      <div class="two-col">
+        <label>Depart <input type="date" id="depart-date"></label>
+        <span id="return-wrap"><label>Return <input type="date" id="return-date"></label></span>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2><span class="step">3</span> Who's traveling?</h2>
+      <div class="radio-cards party-cards">
+        <label class="radio-card"><input type="radio" name="party" value="single" checked><span>Single<br><small>1 adult</small></span></label>
+        <label class="radio-card"><input type="radio" name="party" value="couple"><span>Couple<br><small>2 adults</small></span></label>
+        <label class="radio-card"><input type="radio" name="party" value="family2"><span>Family<br><small>2 adults + 2 kids</small></span></label>
+        <label class="radio-card"><input type="radio" name="party" value="family3"><span>Family<br><small>2 adults + 3 kids</small></span></label>
+        <label class="radio-card"><input type="radio" name="party" value="custom"><span>Custom<br><small>set your own</small></span></label>
+      </div>
+      <div id="custom-party" class="three-col" hidden>
+        <label>Adults <input type="number" id="adults" min="1" max="8" value="2"></label>
+        <label>Kids (2+) <input type="number" id="children" min="0" max="8" value="0"></label>
+        <label>Lap infants (&lt;2) <input type="number" id="infants" min="0" max="4" value="0"></label>
+      </div>
+      <p class="fine">Kids 2+ pay full seat price on domestic flights; under-2s fly free on a lap.</p>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Estimate my flights</button>
+  </form>
+
+  <section class="card past-card" id="past-card" hidden>
+    <h2>Your previous estimates <span class="fine">(saved on this device)</span></h2>
+    <table class="table"><tbody id="past-rows"></tbody></table>
+  </section>
+</div>
+
+<div id="result" hidden></div>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p>Estimates only — fares are modeled from distance, airport size, season, and booking lead
+    time, not pulled from live quotes. Always verify real prices before purchasing. Internal tool
+    for Acts 2 Network — access is limited at the hosting layer.</p>
+  </div>
+</footer>
+
+<script src="airports-data.js"></script>
+<script src="general.js"></script>
+</body>
+</html>

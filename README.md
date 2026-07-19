@@ -74,7 +74,14 @@ echo 'TRIP_DATABASE_URL=postgresql+psycopg://localhost/ord_trip_planner' >> .env
 
 The estimator also exists as a **fully client-side static build** in `static_site/` —
 same pricing engine ported to JS (keep the two in sync), same UI, with localStorage
-history instead of server-saved estimates. It is live in two places:
+history instead of server-saved estimates. It has **two cross-linked pages**:
+
+- **`index.html`** — the Chicago 2027 planner (curated nonstop carriers + Chicago rental cars).
+- **`general.html`** — a general any-US-route flight estimator: pick both airports, any dates,
+  round-trip or one-way, flights only. Uses the same modeled fare calibration, generalized to
+  arbitrary origin/destination pairs (`general.js`).
+
+Both are live in two places:
 
 - **GitHub Pages (public):** https://jjlinucb.github.io/ord-trip-planner/ — open to
   anyone with the link. Deploys automatically via GitHub Actions

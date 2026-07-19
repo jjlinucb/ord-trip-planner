@@ -31,6 +31,14 @@ Internal trip-cost estimator for the Acts 2 Network "Chicago 2027" conference
     `.github/workflows/pages.yml` on push to `main` touching `static_site/`.
   - https://humble-fjord-b5ze.here.now/ — restricted to @acts2.network via here.now
     access control (no app-level auth there); needs a manual republish (below).
+- **Two pages, one site** (cross-linked in the header; both share `style.css` + `airports-data.js`):
+  - `index.html` + `app.js` — the Chicago 2027 planner (curated nonstop carriers + Chicago cars).
+  - `general.html` + `general.js` — general any-US-route flight estimator: pick from/to airports,
+    any dates, round-trip or one-way, **flights only** (no car). `general.js` shares the base fare
+    calibration with `heuristic.py`/`app.js` but generalizes it — haversine between the two
+    airports, competition from BOTH airports' size class (`routeComp`, tuned so `routeComp(x,'hub')
+    == CLASS_MULT[x]`), guessed nonstop-vs-connecting, one-way = round-trip × `ONEWAY_FACTOR` (0.6),
+    plus extra holiday seasonal windows. It is intentionally NOT byte-parity with the Chicago engine.
 - **The JS engine in `static_site/app.js` mirrors `app/pricing/heuristic.py` — any
   pricing change must land in BOTH.** Parity check: SFO family2 standard dates should
   give identical numbers in both versions.
